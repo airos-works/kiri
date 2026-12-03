@@ -3,6 +3,7 @@
 #include "ui/FileIcons.h"
 #include "ui/Messages.h"
 #include "ui/Theme.h"
+#include "ui/Mobile.h"
 #include <Alert.h>
 #include <Application.h>
 #include <Bitmap.h>
@@ -108,8 +109,10 @@ LauncherWindow::LauncherWindow(const std::string& directory)
     AddShortcut('O',B_COMMAND_KEY,new BMessage(kOpenFile));
     AddShortcut('N',B_COMMAND_KEY,new BMessage(kNewFile));
     AddShortcut('Q',B_COMMAND_KEY,new BMessage(B_QUIT_REQUESTED));
+    BuildMobile();
     SetDefaultButton(fOpen);Refresh();
     BRect screen=BScreen(this).Frame();MoveTo((screen.Width()-Bounds().Width())/2,(screen.Height()-Bounds().Height())/2);
+    BMobileKit::PrepareWindow(this,[this](bool mobile) { SetMobileView(mobile); });
 }
 LauncherWindow::~LauncherWindow() = default;
 void LauncherWindow::Refresh() {
@@ -126,9 +129,10 @@ void LauncherWindow::Refresh() {
     for(size_t i=0;i<fItems.size();++i) { fRecents->AddItem(new RecentRow(fItems[i],theme));if(fItems[i].path==selected) fRecents->Select(i); }
     fRecentLayout->SetVisibleItem(fItems.empty()?int32(0):int32(1));
     fOpen->SetEnabled(fRecents->CurrentSelection()>=0);fHint->SetText(fItems.empty()?" ":"Double-click an item, or press Enter.");
+    FillMobile();
 }
-void LauncherWindow::OpenRecent() {
-    auto index=fRecents->CurrentSelection();if(index<0 || index>=static_cast<int32>(fItems.size())) return;
+void LauncherWindow::OpenRecent(int32 index) {
+    if(index<0) index=fRecents->CurrentSelection();if(index<0 || index>=static_cast<int32>(fItems.size())) return;
     auto item=fItems[index];std::error_code error;
     bool available=item.folder?std::filesystem::is_directory(item.path,error):std::filesystem::is_regular_file(item.path,error);
     if(!available) {
@@ -151,6 +155,7 @@ void LauncherWindow::ShowPicker(bool folder) {
 }
 bool LauncherWindow::QuitRequested() { be_app->PostMessage(kLauncherClosed);return true; }
 void LauncherWindow::MessageReceived(BMessage* message) {
+    if(MobileMessage(message)) return;
     switch(message->what) {
         case kShowLauncher:Refresh();if(IsHidden()) Show();Activate();break;
         case kHideLauncher:if(fFolderPanel) fFolderPanel->Hide();if(fFilePanel) fFilePanel->Hide();if(!IsHidden()) Hide();break;

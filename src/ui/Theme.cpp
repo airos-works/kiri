@@ -1,4 +1,5 @@
 #include "ui/Theme.h"
+#include <cstring>
 #include "ui/Editor.h"
 #include <Window.h>
 #include <Button.h>
@@ -75,6 +76,8 @@ void MarkTheme(BMenu* menu,int selected,const std::string& selectedID) {
 }
 void ThemeView(BView* view,const Theme& t) {
     if(!view) return;
+    // Mobile Kit bars and tables draw their own materials in the system colors.
+    if(view->Name() && strncmp(view->Name(),"mobile-",7)==0) return;
     if(auto* label=dynamic_cast<BStringView*>(view)) {
         label->SetExplicitMinSize(BSize(0,B_SIZE_UNSET));
         label->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED,B_SIZE_UNSET));

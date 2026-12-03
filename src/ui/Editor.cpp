@@ -22,6 +22,8 @@ class EditInputFilter:public BMessageFilter {
 public:
     explicit EditInputFilter(Editor* editor):BMessageFilter(B_ANY_DELIVERY,B_ANY_SOURCE),fEditor(editor) {}
     filter_result Filter(BMessage* message,BHandler**) override {
+        if(message->what==B_MOUSE_WHEEL_CHANGED) return fEditor->TouchScroll(message)?B_SKIP_MESSAGE:B_DISPATCH_MESSAGE;
+        if(message->what==B_MOUSE_DOWN) fEditor->TouchPress(message);
         if(fEditor->FilterLanguageKey(message)) return B_SKIP_MESSAGE;
         if(fEditor->FilterEditingInput(message)) return B_SKIP_MESSAGE;
         switch(message->what) {
@@ -83,6 +85,48 @@ void Editor::AllAttached() {
     // Realize fonts again once its inner view has attached to the window.
     ApplyTheme(fTheme);
     LayoutMinimap();
+}
+void Editor::SetTouch(bool touch) {
+    if(fTouch==touch) return;
+    fTouch=touch;
+    // The keyboard comes with the first tap into the text (TouchPress), so
+    // a file opens for reading with the whole screen.
+    auto* view=Target();
+    if(!touch && view && SendMessage(SCI_GETIMEINTERACTION)!=SC_IME_INLINE) view->SetFlags(view->Flags()&~B_INPUT_METHOD_AWARE);
+}
+bool Editor::TouchScroll(BMessage* message) {
+    float x=0,y=0;
+    if(message->FindFloat("be:wheel_pixel_delta_x",&x)!=B_OK || message->FindFloat("be:wheel_pixel_delta_y",&y)!=B_OK) return false;
+    if(y!=0) {
+        // Whole lines, keeping the remainder for the next move.
+        float line=std::max<sptr_t>(1,SendMessage(SCI_TEXTHEIGHT,0));fTouchScroll+=y;
+        int lines=static_cast<int>(fTouchScroll/line);
+        if(lines) { fTouchScroll-=lines*line;SendMessage(SCI_LINESCROLL,0,lines); }
+    }
+    if(x!=0 && SendMessage(SCI_GETWRAPMODE)==SC_WRAP_NONE) {
+        sptr_t width=Target()?sptr_t(Target()->Bounds().Width()):0;
+        sptr_t limit=std::max<sptr_t>(0,SendMessage(SCI_GETSCROLLWIDTH)-width/2);
+        SendMessage(SCI_SETXOFFSET,std::clamp<sptr_t>(SendMessage(SCI_GETXOFFSET)+sptr_t(x),0,limit));
+    }
+    return true;
+}
+bool Editor::TouchPress(BMessage* message) {
+    auto* view=Target();
+    if(fTouch && view && !(view->Flags()&B_INPUT_METHOD_AWARE) && (message->GetInt32("buttons",0)&B_PRIMARY_MOUSE_BUTTON)) {
+        // Scintilla marks its view input-method aware only for inline IME;
+        // the shell's keyboard follows the focus of views with that flag,
+        // so the press focuses the view again with it.
+        view->SetFlags(view->Flags()|B_INPUT_METHOD_AWARE);
+        if(view->IsFocus()) view->MakeFocus(false);
+    }
+    // The touch filter counts a held finger as a double click of its own
+    // (be:clicks_counted). Scintilla counts clicks by their times, so give it
+    // the first click as well: the press that follows selects the word.
+    if(!message->GetBool("be:clicks_counted",false) || message->GetInt32("clicks",1)!=2) return false;
+    if(!(message->GetInt32("buttons",0)&B_PRIMARY_MOUSE_BUTTON) || !Target()) return false;
+    BPoint where;if(message->FindPoint("be:view_where",&where)!=B_OK) { if(message->FindPoint("screen_where",&where)!=B_OK) return false;where=Target()->ConvertFromScreen(where); }
+    Target()->MouseDown(where);
+    return true;
 }
 void Editor::FrameResized(float width,float height) {BView::FrameResized(width,height);LayoutMinimap();}
 void Editor::DoLayout() {if(fMinimap) LayoutMinimap();else BScintillaView::DoLayout();}

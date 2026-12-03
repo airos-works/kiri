@@ -263,6 +263,14 @@ details and reproduction commands in [PERFORMANCE.md](docs/PERFORMANCE.md).
 - Git remote authentication uses existing credentials; there is no login dialog
   or interactive merge-conflict editor.
 
+## air/OS Mobile
+
+Under air/OS Mobile Kiri becomes a touch code editor: a file browser of recent
+folders and files, the editor full screen with a top bar (Files, Undo/Redo,
+Find, ⋯), a row of extra keys above the keyboard, a find and replace bar, and
+open files as a tab bar on tablets. Leaving the shell restores the desktop
+window. See [Kiri in air/OS Mobile](docs/mobile.md).
+
 ## Tests and development
 
 The portable suite runs on Linux and Haiku and covers actual temporary Git

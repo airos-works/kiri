@@ -71,7 +71,7 @@ void Workspace::RunFind(uint32 command) {
     auto error=(command==kFindNext || command==kFindPrevious || command==kReplace || command==kReplaceAll)?editor->SearchError():std::string();auto found=editor->SearchMatches(options);
     if(!error.empty()) status=error;else if(!found.error.empty()) status=found.error;
     else { if(!status.empty()) status+=" · ";status+=std::to_string(found.matches.size())+(found.truncated?"+ matches":" matches"); }
-    fFindStatus->SetText(status.c_str());fFindStatus->SetToolTip(status.c_str());
+    fFindStatus->SetText(status.c_str());fFindStatus->SetToolTip(status.c_str());MobileFindStatus(status);
 }
 void Workspace::RegisterEditWorkspace(bool add) {
     std::lock_guard<std::mutex> lock(sWorkspaceMutex);BMessenger self(this);

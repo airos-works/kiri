@@ -92,7 +92,16 @@ public:
     // Whether the In Selection scope (if on) still holds; sets SearchError.
     bool ScopeReady();
     std::optional<TextEdit> NextMatch(const TextQuery& query,const std::string& text,bool backwards,const std::string* replacement=nullptr);
+    // air/OS Mobile: a tap into the text brings the on-screen keyboard and a
+    // long press selects a word.
+    void SetTouch(bool touch);
+    // A finger's scrolling in pixels (be:wheel_pixel_delta_*), which BView
+    // would apply to Scintilla's line-based scroll bar as lines.
+    bool TouchScroll(BMessage* message);
+    bool TouchPress(BMessage* message);
 private:
+    bool fTouch=false;
+    float fTouchScroll=0;
     void ApplySemanticSlice();
     struct SemanticFill { int indicator;size_t start,end; };
     std::vector<SemanticFill> fSemanticFills;

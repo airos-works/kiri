@@ -48,6 +48,8 @@ void Application::ContinueQuit() {
 void Application::ShowLauncher() {
     if(fLauncher.IsValid()) fLauncher.SendMessage(kShowLauncher);
     else { auto* window=new LauncherWindow(fSettings);fLauncher=BMessenger(window);window->Show(); }
+    // The touch launcher offers Done (back to the editor) while a workspace is open.
+    BMessage state(kLauncherState);state.AddBool("workspace",fWorkspace.IsValid());fLauncher.SendMessage(&state);
 }
 void Application::Open(BMessage request) {
     if(!fWorkspace.IsValid()) {
@@ -84,6 +86,9 @@ void Application::MessageReceived(BMessage* message) {
     switch(message->what) {
         case kOpenProject:case kOpenFile:case kNewFile:Open(*message);break;
         case kShowLauncher:ShowLauncher();break;
+        case kLauncherDone:
+            if(fWorkspace.IsValid()) { fWorkspace.SendMessage(kActivateWorkspace);if(fLauncher.IsValid()) fLauncher.SendMessage(kHideLauncher); }
+            break;
         case kRecentsChanged:if(fLauncher.IsValid()) fLauncher.SendMessage(kRecentsChanged);break;
         case kThemeLibraryChanged: {
             BMessenger source;message->FindMessenger("source",&source);

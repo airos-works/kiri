@@ -5,6 +5,7 @@
 #include <String.h>
 #include <Window.h>
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <set>
 namespace kiri {
@@ -12,11 +13,13 @@ FileItem::FileItem(DirectoryEntry value,uint32 level,bool isPlaceholder)
     :BListItem(level,false),entry(std::move(value)),placeholder(isPlaceholder) {
     if(!placeholder) fIcon=FileIcon(entry.path,entry.directory);
 }
-void FileItem::Update(BView* owner,const BFont* font) { BListItem::Update(owner,font);SetHeight(25); }
+float FileItem::sHeight=25;
+void FileItem::Update(BView* owner,const BFont* font) { BListItem::Update(owner,font);SetHeight(sHeight); }
 void FileItem::DrawItem(BView* owner,BRect rect,bool) {
     const auto& t=static_cast<Explorer*>(owner)->Colors();
     owner->SetHighColor(IsSelected()?t.selection:t.panel);owner->FillRect(rect);
     owner->SetLowColor(IsSelected()?t.selection:t.panel);
+    rect.top+=floorf((rect.Height()+1-25)/2); // the row's 25 pixels, centred in a taller one
     float x=rect.left+5,y=rect.top+6;
     owner->SetHighColor(entry.directory?t.accent:t.muted);
     if(fIcon) {
@@ -154,7 +157,21 @@ void Explorer::OpenSelected(bool preview) {
     if(item->entry.directory) { if(!preview) { if(item->IsExpanded()) Collapse(item);else Expand(item);CheckExpanded(item); } }
     else { BMessage msg(kOpenFile);msg.AddString("path",item->entry.path.c_str());msg.AddBool("preview",preview);Window()->PostMessage(&msg); }
 }
+void Explorer::SetTouch(bool touch) {
+    if(fTouch==touch) return;
+    fTouch=touch;FileItem::sHeight=touch?std::max(25.f,ceilf(be_plain_font->Size()*3.75f)):25;
+    // Setting the font has the list measure its rows again.
+    BFont font;GetFont(&font);SetFont(&font);Invalidate();
+}
 void Explorer::MouseDown(BPoint where) {
+    if(fTouch) {
+        // A tap opens: a file in a tab, a folder in place (unless the tap was
+        // on its latch, which the list has toggled already).
+        auto* item=static_cast<FileItem*>(ItemAt(IndexOf(where)));bool expanded=item && item->IsExpanded();
+        BOutlineListView::MouseDown(where);CheckExpanded(item);
+        if(item && (!item->entry.directory || item->IsExpanded()==expanded)) OpenSelected(false);
+        return;
+    }
     // Only the row under the mouse can have been expanded by this click.
     BOutlineListView::MouseDown(where);CheckExpanded(static_cast<FileItem*>(ItemAt(IndexOf(where))));
     int32 clicks=1;Window()->CurrentMessage()->FindInt32("clicks",&clicks);

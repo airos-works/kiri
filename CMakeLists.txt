@@ -62,7 +62,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Haiku")
         src/ui/PreviewView.cpp src/ui/GitView.cpp src/ui/DiffView.cpp src/ui/TabStrip.cpp
         src/ui/TerminalPanel.cpp src/ui/RefreshButton.cpp
         src/ui/EditorSettings.cpp src/ui/PreferencesWindow.cpp src/ui/FileIcons.cpp
-        src/ui/Application.cpp src/ui/LauncherWindow.cpp src/ui/RecentItems.cpp
+        src/ui/Application.cpp src/ui/LauncherWindow.cpp src/ui/LauncherMobile.cpp src/ui/RecentItems.cpp src/ui/WorkspaceMobile.cpp
         src/ui/WorkspaceAnalysis.cpp src/ui/ProblemsView.cpp src/ui/WorkspaceSearch.cpp src/ui/WorkspaceRefresh.cpp src/ui/WorkspaceRename.cpp src/ui/EditPreviewWindow.cpp src/ui/WorkspaceLanguage.cpp src/ui/WorkspacePanes.cpp src/ui/WorkspaceTabs.cpp src/ui/SymbolBar.cpp src/ui/LanguageToolsWindow.cpp)
     add_executable(Kiri src/main.cpp ${KIRI_UI_SOURCES})
     target_include_directories(Kiri PRIVATE ${SCINTILLA_INCLUDE_DIR} ${LEXILLA_INCLUDE_DIR})

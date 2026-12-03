@@ -73,3 +73,5 @@ resource file_types message {
     "types" = "application/x-diff",
     "types" = "application/x-patch"
 };
+
+resource(1, "Mobile Kit") #'MOBV' $"01";

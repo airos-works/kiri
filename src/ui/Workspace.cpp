@@ -12,6 +12,7 @@
 #include "ui/PreferencesWindow.h"
 #include "ui/FileIcons.h"
 #include "ui/RecentItems.h"
+#include "ui/Mobile.h"
 #include <Alert.h>
 #include <Application.h>
 #include <Button.h>
@@ -300,6 +301,9 @@ Workspace::Workspace(const std::string& settingsDirectory,bool restoreSession,co
         fProjectPanesDeferred=true;fSidebarSplit->SetItemCollapsed(0,true);fTerminalSplit->SetItemCollapsed(1,true);
     } else if(fTerminal->Empty()) NewTerminal(false);
     BMessage opened(kWorkspaceOpened);opened.AddMessenger("workspace",BMessenger(this));be_app->PostMessage(&opened);
+    // air/OS Mobile: the touch presentation (WorkspaceMobile.cpp).
+    BuildMobile();
+    BMobileKit::PrepareWindow(this,[this](bool mobile) { SetMobileView(mobile); });
 }
 Workspace::~Workspace() {
     for(auto& d:fDocuments) if(d->settingsWindow.IsValid()) d->settingsWindow.SendMessage(B_QUIT_REQUESTED);
@@ -409,7 +413,7 @@ BMenuBar* Workspace::BuildMenus() {
 Workspace::Document* Workspace::ByID(int64 id) { for(auto& document:fDocuments) if(document->id==id) return document.get();return nullptr; }
 void Workspace::Notice(const std::string& text) { fStatus->SetText(text.c_str());fStatus->SetToolTip(text.c_str()); }
 void Workspace::UpdateStatus() {
-    UpdateExternalBar();
+    UpdateExternalBar();UpdateMobile();
     auto* d=Current();
     if(fSessionDirectory!=fSettings) {
         auto title=d?d->name+" — Kiri":std::string("Kiri");if(title!=Title()) SetTitle(title.c_str());
@@ -479,10 +483,11 @@ void Workspace::OpenProject(const std::string& input) {
     RefreshIndex();
     if(fProjectPanesDeferred) {
         fProjectPanesDeferred=false;fSidebarSplit->SetItemCollapsed(0,false);
-        if(fTerminal->Empty()) { NewTerminal(false);return; }
+        if(fTerminal->Empty()) { NewTerminal(false);MobileProjectOpened();return; }
     }
     // A project change gets a fresh shell without interrupting existing tabs.
     if(changed && !fTerminal->Empty()) NewTerminal(fTerminal->OwnsFocus());
+    MobileProjectOpened();
 }
 void Workspace::LoadDirectory(const std::string& path) {
     // Requests for a folder that is being listed coalesce into one more
@@ -758,6 +763,7 @@ void Workspace::ShowPreferences() {
     fPreferencesWindow=BMessenger(window);window->Show();
 }
 void Workspace::ShowFind(bool hide) {
+    if(fMobile) { ShowMobileFind(!hide);return; }
     auto* tab=CurrentTab();auto* editor=tab?tab->editor:nullptr;
     bool findFocused=fFindText->TextView()->IsFocus();
     // Find / Replace hides the bar only from the bar itself (or its ×); from
@@ -832,7 +838,7 @@ void Workspace::RestoreSettings(bool restoreSession) {
 }
 void Workspace::SaveSettings() {
     if(fRestoring) return;
-    BMessage settings;fEditorSettings.WriteTo(settings);settings.AddRect("frame",Frame());settings.AddString("project",fProject.c_str());
+    BMessage settings;fEditorSettings.WriteTo(settings);settings.AddRect("frame",fMobile?fDesktopFrame:Frame());settings.AddString("project",fProject.c_str());
     settings.AddBool("preview_tabs",fPreviewTabs);auto layout=LayoutState(*fLayout);settings.AddMessage("editor_layout",&layout);
     if(auto* d=Current()) settings.AddString("selected",d->path.empty()?d->recoveryFile.c_str():d->path.c_str());
     for(const auto& d:fDocuments) if(!d->path.empty()) {
@@ -933,6 +939,7 @@ void Workspace::Pulse() {
     RefreshDocumentConfigs();
 }
 void Workspace::MessageReceived(BMessage* message) {
+    if(MobileMessage(message)) return;
     if(message->what==B_NODE_MONITOR) {
         int32 opcode=0,fields=0;message->FindInt32("opcode",&opcode);message->FindInt32("fields",&fields);
         if(opcode==B_STAT_CHANGED && !(fields&(B_STAT_SIZE|B_STAT_MODIFICATION_TIME|B_STAT_CHANGE_TIME|B_STAT_MODE))) return;

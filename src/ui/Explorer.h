@@ -13,6 +13,7 @@ public:
     void Update(BView* owner,const BFont* font) override;
     DirectoryEntry entry;
     bool loaded=false,placeholder=false;
+    static float sHeight; // row height: 25, or a touch target in air/OS Mobile
 private:
     std::shared_ptr<const BBitmap> fIcon;
 };
@@ -23,6 +24,8 @@ public:
     void MouseDown(BPoint where) override;
     void KeyDown(const char* bytes,int32 count) override;
     void MessageReceived(BMessage* message) override;
+    // Touch: a tap opens a file or expands a folder, rows are touch-sized.
+    void SetTouch(bool touch);
     void ApplyTheme(const Theme& theme) { fTheme=theme;SetViewColor(theme.panel);SetLowColor(theme.panel);Invalidate(); }
     const Theme& Colors() const { return fTheme; }
     void Clear();
@@ -51,5 +54,6 @@ private:
     std::map<std::string,DirectoryResult> fListings;
     std::set<std::string> fExpanded;
     Theme fTheme=Theme::Builtins()[0];
+    bool fTouch=false;
 };
 }

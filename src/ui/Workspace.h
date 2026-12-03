@@ -20,6 +20,7 @@
 class BFilePanel;class BCardLayout;class BSplitView;class BStringView;
 class BTextControl;class BCheckBox;class BMessageRunner;
 class BMenuBar;class BMenuField;class BButton;
+namespace BMobileKit { class MetalBar;class MetalButton;class TitleView;class TabBar;class SegmentedControl;class SearchField; }
 namespace kiri {
 class Editor;struct EditorState;class Explorer;class GitView;class TerminalPanel;class TabStrip;class RefreshButton;class SymbolBar;class ProblemsView;
 class Workspace:public BWindow {
@@ -29,6 +30,7 @@ public:
     void MessageReceived(BMessage* message) override;
     bool QuitRequested() override;
     void WindowActivated(bool active) override;
+    void FrameResized(float width,float height) override;
     void MenusBeginning() override;
     void OpenProject(const std::string& path);
     // line 0 opens or activates the file where it is; a line (and column,
@@ -339,6 +341,39 @@ private:
     int64 fFindScopeView=0;
     std::vector<BMessenger> fSearchWindows;
     BMessenger fEditWindow,fRenameWindow;
+    // Mobile Kit (WorkspaceMobile.cpp): one window, a touch presentation in
+    // air/OS Mobile. The documents, panes and project stay as they are; the
+    // desktop chrome is hidden and the bars below are shown.
+    void BuildMobile();
+    void SetMobileView(bool mobile);
+    // Shows the bars and buttons for the window's width (phone or tablet)
+    // and the current page (editor, or the project's files on a phone).
+    void LayoutMobile();
+    // Title, Undo/Redo, the tab row and the tab count: called with the status.
+    void UpdateMobile();
+    bool MobileMessage(BMessage* message);
+    void ShowMobileFind(bool show);
+    void MobileFindStatus(const std::string& status);
+    void MobileKey(const BMessage& message);
+    void UpdateKeyRow();
+    void MobileSheet(uint32 which);
+    // The touch layout again after a project opened (the desktop shows its files and a terminal).
+    void MobileProjectOpened();
+    bool fMobile=false,fMobileCompact=false,fMobileFiles=false,fMobileSidebar=true;
+    std::string fMobileQuery,fMobileTabs;
+    BMessenger fMobileSheetWindow;
+    BRect fDesktopFrame; // saved as the window's frame while mobile
+    struct DesktopChrome { bool sidebar=false,terminal=false,problems=false,find=false;int32 mode=0; } fDesktopChrome;
+    BMobileKit::MetalBar *fMobileTop=nullptr,*fMobileFind=nullptr,*fMobileGoTo=nullptr,*fMobileKeys=nullptr;
+    BTextControl* fMobileGoToText=nullptr;
+    BMobileKit::MetalButton *fMobileBack=nullptr,*fMobileSidebarButton=nullptr,*fMobileUndo=nullptr,*fMobileRedo=nullptr;
+    BMobileKit::MetalButton *fMobileFindButton=nullptr,*fMobileTabsButton=nullptr,*fMobileMore=nullptr,*fMobileEditorButton=nullptr;
+    BMobileKit::TitleView* fMobileTitle=nullptr;
+    BMobileKit::TabBar* fMobileTabBar=nullptr;
+    BMobileKit::SegmentedControl* fMobileKeyRow=nullptr;
+    BMobileKit::SearchField* fMobileFindText=nullptr;
+    BTextControl* fMobileReplaceText=nullptr;
+    BStringView* fMobileFindStatus=nullptr;
     std::shared_ptr<EditPlan> fEditPlan,fLastEdit;
     BMessage fReplaceRequest;
     size_t fEditFile=0;

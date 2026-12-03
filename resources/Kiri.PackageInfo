@@ -1,5 +1,5 @@
 name kiri
-version 0.0.2~alpha-1
+version 0.0.2~alpha-2
 architecture x86_64
 summary "A native project editor with Git and an embedded terminal"
 description "Kiri is a native C++ workspace for source files, images and large projects. It includes Prettier formatting, language-server completion and file symbols, a launcher for recent folders and files, editor preferences, ten themes, syntax highlighting, native file icons, Git history and diffs, commits, GitHub line permalinks, project search and tabbed PTY terminals."
