@@ -81,7 +81,7 @@ the desktop prompt window.
 
 ## Phone and tablet
 
-A window narrower than 17 times the Mobile Kit target size (765 px at the
+A window narrower than 18 times the Mobile Kit target size (810 px at the
 default font) is a phone: the Files page and the editor take turns on the
 screen, open files are a sheet, and the terminal stays hidden. A wider window
 is a tablet: the Files column beside the editor, a tab bar for the open

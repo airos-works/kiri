@@ -96,9 +96,9 @@ const LanguageChoice kLanguages[]={{"Plain Text","file.txt"},{"C","file.c"},{"C+
     {"Makefile","Makefile"},{"Markdown","file.md"},{"Perl","file.pl"},{"PHP","file.php"},{"Python","file.py"},{"Ruby","file.rb"},{"Rust","file.rs"},
     {"Shell","file.sh"},{"SQL","file.sql"},{"Swift","file.swift"},{"TOML","file.toml"},{"TypeScript","file.ts"},{"XML","file.xml"},{"YAML","file.yaml"}};
 const int32 kTextSizes[]={10,11,12,13,14,15,16,18,20,22,24,28};
-// A phone's width: about 17 touch targets (a 720-pixel portrait screen at
+// A phone's width: under 18 touch targets (810 px; a 720-pixel portrait screen at
 // the default font size), single column with the files as a page of their own.
-bool PhoneWidth(float width) { return width<mk::TargetSize()*17; }
+bool PhoneWidth(float width) { return width<mk::TargetSize()*18; }
 // BSplitView::IsItemCollapsed answers from its last layout pass; the item's
 // own visibility is current (the constructor collapses items unlaid).
 bool Collapsed(BSplitView* split,int32 index) { auto* item=split->GetLayout()->ItemAt(index);return !item || !item->IsVisible(); }
