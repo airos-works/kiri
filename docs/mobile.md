@@ -20,7 +20,7 @@ header is pinned in `vendor/mobile-kit` so older SDKs build Kiri too.
 
 ## The file browser
 
-The launcher becomes Kiri's file browser: a metal bar with **Edit**, the title
+The launcher becomes Kiri's file browser: a navigation bar with **Edit**, the title
 and **Done** (back to the open workspace, shown only when one is open), and a
 table with
 

@@ -1,11 +1,10 @@
 # air/OS Mobile Kit
 
-The header is Mobile Kit version 3 from the air/OS Haiku fork, distributed
-under the MIT license. Pinning the header lets Kiri also build with Haiku
-SDKs that predate Mobile Kit.
+`MobileKit.h` is an unmodified copy of [Mobile Kit version 5](https://github.com/airos-works/haiku/blob/decfedcd3869a716ccfecb449a1529575c7d7696/headers/os/MobileKit.h)
+from the air/OS Haiku fork. Pinning the header keeps the native controls
+consistent across SDKs, including those that predate Mobile Kit.
 
-[Upstream header at 1b43406](https://github.com/airos-works/haiku/blob/1b434062978aed74ffa79a062faaf4d28b8966b5/headers/os/MobileKit.h)
-
-Local change: `TableView::Invoke()` sends a row's message only for
-`B_CONTROL_INVOKED`, not again for the selection change, so a tap opens a row
-once (upstream fix 610010f56c, until it reaches the SDK).
+Mobile Kit adapts outlines from [Material Design Icons 7.4.47](https://github.com/Templarian/MaterialDesign-SVG/tree/v7.4.47)
+by Pictogrammers and contributors to Haiku BShape paths. The
+outlines are licensed under Apache 2.0. The rest of the header is
+distributed under the MIT license.
