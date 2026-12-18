@@ -1,5 +1,7 @@
 resource app_signature "application/x-vnd.Kiri-editor";
-resource app_flags B_SINGLE_LAUNCH;
+// 0x10: B_SUPPORTS_NEW_WINDOW (air/OS Roster.h; a number, for an older rc):
+// Deskbar's menu for Kiri offers "New window" (Application.cpp, kSystemNewWindow).
+resource app_flags B_SINGLE_LAUNCH | 0x10;
 resource vector_icon {
     import "branding/kiri-icon.hvif"
 };

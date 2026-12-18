@@ -15,6 +15,7 @@ public:
     void MessageReceived(BMessage* message) override;
 private:
     void ShowLauncher();
+    void NewWindow();
     void Open(BMessage request);
     void RecoverWindows();
     void ContinueQuit();

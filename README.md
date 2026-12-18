@@ -77,6 +77,8 @@ JavaScript, TypeScript, YAML, TOML, shell and other source formats that
 Haiku files under `application/`. Unsaved documents from an interrupted session recover immediately.
 **File → Show Launcher…** brings the launcher back while you work; opening
 another item there preserves your existing tabs. The launcher follows your theme.
+On air/OS, Kiri's entry in the running applications part of Deskbar also
+offers **New window**: an empty workspace window, beside the ones already open.
 
 ![Kiri's launcher](docs/screenshots/launcher.png)
 

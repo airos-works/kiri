@@ -13,6 +13,10 @@ constexpr uint32 kFindChanged='fsch',kFindScope='fscp',kFindHistory='fhst',kFind
 constexpr uint32 kProjectReplace='prrp',kEditPreview='edpv',kEditApply='edap',kEditToggle='edtg',kEditSelect='edsl',kEditCancel='edca',kEditUndo='edun',kEditRefresh='edrf';
 constexpr uint32 kRenameSymbol='rnsy',kRenameSubmit='rnsm';
 constexpr uint32 kRenameDismiss='rnds';
+// Deskbar's "New window" for an application with the B_SUPPORTS_NEW_WINDOW
+// app flag (Kiri.rdef): air/OS's B_NEW_WINDOW_REQUESTED (AppDefs.h), spelled
+// out so Kiri still builds on a Haiku without it.
+constexpr uint32 kSystemNewWindow='ANWN';
 enum : uint32 {
     kTabDragUpdate='tbdm',kTabDragEnd='tbde',kTabDragCancel='tbdc',kTabDragTick='tbdt',kDetachTabReady='tbdr',
     kWorkspaceOpened='wsop',kWorkspaceClosed='wscl',kWorkspaceActivated='wsac',

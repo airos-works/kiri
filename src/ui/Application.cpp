@@ -67,6 +67,25 @@ void Application::Open(BMessage request) {
     fWorkspace.SendMessage(kActivateWorkspace);
     if(fLauncher.IsValid()) fLauncher.SendMessage(kHideLauncher);
 }
+// Deskbar's "New window": an empty workspace. With none open it is the main
+// one, as opening a folder from the launcher makes; otherwise a window of its
+// own, cascaded from the active one, kept like a detached tab's window.
+void Application::NewWindow() {
+    if(fQuitting) return;
+    Workspace* window;
+    if(!fWorkspace.IsValid()) { window=new Workspace(fSettings,false);fWorkspace=BMessenger(window); }
+    else {
+        window=new Workspace(fSettings,false,fSettings+"/windows/new-"+std::to_string(system_time())); // Locked until Show().
+        BRect frame;BMessage reply;
+        BMessage request(B_GET_PROPERTY);request.AddSpecifier("Frame");
+        if(fWorkspace.SendMessage(&request,&reply,500000,500000)==B_OK && reply.FindRect("result",&frame)==B_OK) {
+            window->MoveTo(frame.LeftTop());window->ResizeTo(frame.Width(),frame.Height());
+        }
+        window->MoveBy(30,30);window->MoveOnScreen();
+    }
+    window->Show();
+    if(fLauncher.IsValid()) fLauncher.SendMessage(kHideLauncher);
+}
 void Application::ArgvReceived(int32 argc,char** argv) {
     const char* cwd=nullptr;if(CurrentMessage()) CurrentMessage()->FindString("cwd",&cwd);
     for(int32 i=1;i<argc;++i) {
@@ -86,6 +105,7 @@ void Application::MessageReceived(BMessage* message) {
     switch(message->what) {
         case kOpenProject:case kOpenFile:case kNewFile:Open(*message);break;
         case kShowLauncher:ShowLauncher();break;
+        case kSystemNewWindow:NewWindow();break;
         case kLauncherDone:
             if(fWorkspace.IsValid()) { fWorkspace.SendMessage(kActivateWorkspace);if(fLauncher.IsValid()) fLauncher.SendMessage(kHideLauncher); }
             break;
