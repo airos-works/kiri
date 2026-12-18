@@ -16,14 +16,14 @@ crash recovery, image previews and a 200 MiB document. See the
 <!-- airos-ci:latest-builds:start -->
 ## Latest builds
 
-Built automatically by air/OS CI from commit `35d2c47` on 2026-12-13 ([all files](https://github.com/airos-works/kiri/releases/tag/latest)).
+Built automatically by air/OS CI from commit `802f0ec` on 2026-12-18 ([all files](https://github.com/airos-works/kiri/releases/tag/latest)).
 
 | Architecture | Package |
 |---|---|
 | arm64 | [kiri-0.0.2.alpha-8-arm64.hpkg](https://github.com/airos-works/kiri/releases/download/latest/kiri-0.0.2.alpha-8-arm64.hpkg) |
 | x86_64 | [kiri-0.0.2.alpha-8-x86_64.hpkg](https://github.com/airos-works/kiri/releases/download/latest/kiri-0.0.2.alpha-8-x86_64.hpkg) |
 
-Install with `pkgman install <file>`, or copy the file into `/boot/system/packages`. Haiku SDK: x86_64 hrev60207-3574-gfbeb58ce19, arm64 hrev60207-3574-gfbeb58ce19.
+Install with `pkgman install <file>`, or copy the file into `/boot/system/packages`. Haiku SDK: x86_64 hrev60207-3648-geab01b2c90, arm64 hrev60207-3651-gced3b86408.
 <!-- airos-ci:latest-builds:end -->
 
 ## Install or build
